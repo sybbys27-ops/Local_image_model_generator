@@ -653,11 +653,12 @@ class ImageGeneratorApp:
                 self.pipe = self.pipe.to("cuda")
 
             elif self.current_model_type == "talmendoxl":
-                # TalmendoXL 모델 카드 권장 방식:
-                # BF16 + device_map="cuda"
-                # FP16 VAE 디코딩에서 회색 이미지가 나오는 문제를 피하기 위함
+                # 저장소의 가중치 파일은 *.fp16.safetensors 형식이므로
+                # variant="fp16"으로 파일을 선택하고,
+                # 메모리에서는 BF16으로 캐스팅하여 VAE 안정성을 확보한다.
                 self.pipe = DiffusionPipeline.from_pretrained(
                     self.current_model_id,
+                    variant="fp16",
                     dtype=torch.bfloat16,
                     device_map="cuda"
                 )
