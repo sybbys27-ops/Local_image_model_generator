@@ -35,6 +35,17 @@ MODEL_PRESETS = {
         "negative_prompt": True,
         "filename_stem": "playground",
     },
+
+    "TalmendoXL v1.1 Beta": {
+        "model_id": "stablediffusionapi/talmendoxlsdxluncensoredfullmodel-v11beta",
+        "type": "talmendoxl",
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance": 7.5,
+        "negative_prompt": True,
+        "filename_stem": "TalmendoXL",
+    },
 }
 
 
@@ -634,6 +645,14 @@ class ImageGeneratorApp:
                 self.pipe = self.pipe.to("cuda")
 
             elif self.current_model_type == "playground":
+                self.pipe = DiffusionPipeline.from_pretrained(
+                    self.current_model_id,
+                    torch_dtype=torch.float16,
+                    variant="fp16"
+                )
+                self.pipe = self.pipe.to("cuda")
+
+            elif self.current_model_type == "talmendoxl":
                 self.pipe = DiffusionPipeline.from_pretrained(
                     self.current_model_id,
                     torch_dtype=torch.float16,
