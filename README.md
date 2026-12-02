@@ -1,0 +1,2 @@
+# Local_image_model_generator
+python diffusers safetensors
