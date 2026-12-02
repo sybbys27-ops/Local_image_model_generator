@@ -35,17 +35,6 @@ MODEL_PRESETS = {
         "negative_prompt": True,
         "filename_stem": "playground",
     },
-
-    "TalmendoXL v1.1 Beta": {
-        "model_id": "stablediffusionapi/talmendoxlsdxluncensoredfullmodel-v11beta",
-        "type": "talmendoxl",
-        "width": 1024,
-        "height": 1024,
-        "steps": 30,
-        "guidance": 7.5,
-        "negative_prompt": True,
-        "filename_stem": "TalmendoXL",
-    },
 }
 
 
@@ -651,17 +640,6 @@ class ImageGeneratorApp:
                     variant="fp16"
                 )
                 self.pipe = self.pipe.to("cuda")
-
-            elif self.current_model_type == "talmendoxl":
-                # 저장소의 가중치 파일은 *.fp16.safetensors 형식이므로
-                # variant="fp16"으로 파일을 선택하고,
-                # 메모리에서는 BF16으로 캐스팅하여 VAE 안정성을 확보한다.
-                self.pipe = DiffusionPipeline.from_pretrained(
-                    self.current_model_id,
-                    variant="fp16",
-                    dtype=torch.bfloat16,
-                    device_map="cuda"
-                )
 
             elif self.current_model_type == "custom":
                 self.pipe = DiffusionPipeline.from_pretrained(
