@@ -35,6 +35,17 @@ MODEL_PRESETS = {
         "negative_prompt": True,
         "filename_stem": "playground",
     },
+
+    "Juggernaut XL v9": {
+        "model_id": "RunDiffusion/Juggernaut-XL-v9",
+        "type": "juggernaut_xl",
+        "width": 1024,
+        "height": 1024,
+        "steps": 35,
+        "guidance": 5.0,
+        "negative_prompt": True,
+        "filename_stem": "Juggernaut-XL-v9",
+    },
 }
 
 
@@ -638,6 +649,15 @@ class ImageGeneratorApp:
                     self.current_model_id,
                     torch_dtype=torch.float16,
                     variant="fp16"
+                )
+                self.pipe = self.pipe.to("cuda")
+
+            elif self.current_model_type == "juggernaut_xl":
+                self.pipe = DiffusionPipeline.from_pretrained(
+                    self.current_model_id,
+                    torch_dtype=torch.float16,
+                    variant="fp16",
+                    use_safetensors=True
                 )
                 self.pipe = self.pipe.to("cuda")
 
