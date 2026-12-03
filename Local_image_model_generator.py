@@ -719,6 +719,14 @@ class ImageGeneratorApp:
                     torch_dtype=torch.float16,
                     use_safetensors=True
                 )
+                from diffusers import DPMSolverMultistepScheduler
+                self.pipe.scheduler = DPMSolverMultistepScheduler.from_config(
+                    self.pipe.scheduler.config,
+                    prediction_type="epsilon",
+                    algorithm_type="dpmsolver++",
+                    solver_order=2,
+                    use_karras_sigmas=True
+                )
                 self.pipe = self.pipe.to("cuda")
 
             elif self.current_model_type == "custom":
