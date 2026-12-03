@@ -68,6 +68,17 @@ MODEL_PRESETS = {
         "negative_prompt": True,
         "filename_stem": "LUSTIFY-v2.0",
     },
+
+    "Big Lust v1.6": {
+        "model_id": "John6666/big-lust-v16-sdxl",
+        "type": "big_lust_v16",
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance": 5.0,
+        "negative_prompt": True,
+        "filename_stem": "big-lust-v16",
+    },
 }
 
 
@@ -697,6 +708,15 @@ class ImageGeneratorApp:
                     self.current_model_id,
                     torch_dtype=torch.float16,
                     variant="fp16",
+                    use_safetensors=True
+                )
+                self.pipe = self.pipe.to("cuda")
+
+            elif self.current_model_type == "big_lust_v16":
+                # FP16 weights use standard filenames, not an fp16 variant.
+                self.pipe = DiffusionPipeline.from_pretrained(
+                    self.current_model_id,
+                    torch_dtype=torch.float16,
                     use_safetensors=True
                 )
                 self.pipe = self.pipe.to("cuda")
