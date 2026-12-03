@@ -46,6 +46,17 @@ MODEL_PRESETS = {
         "negative_prompt": True,
         "filename_stem": "Juggernaut-XL-v9",
     },
+
+    "RealVisXL V5.0": {
+        "model_id": "SG161222/RealVisXL_V5.0",
+        "type": "realvisxl_v5",
+        "width": 1024,
+        "height": 1024,
+        "steps": 30,
+        "guidance": 4.0,
+        "negative_prompt": True,
+        "filename_stem": "RealVisXL_V5.0",
+    },
 }
 
 
@@ -653,6 +664,15 @@ class ImageGeneratorApp:
                 self.pipe = self.pipe.to("cuda")
 
             elif self.current_model_type == "juggernaut_xl":
+                self.pipe = DiffusionPipeline.from_pretrained(
+                    self.current_model_id,
+                    torch_dtype=torch.float16,
+                    variant="fp16",
+                    use_safetensors=True
+                )
+                self.pipe = self.pipe.to("cuda")
+
+            elif self.current_model_type == "realvisxl_v5":
                 self.pipe = DiffusionPipeline.from_pretrained(
                     self.current_model_id,
                     torch_dtype=torch.float16,
