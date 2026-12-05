@@ -578,10 +578,6 @@ class ImageGeneratorApp:
         item = self.prompt_presets[group][slot]
         if item is None:
             return
-        current = self.prompt_text.get("1.0", "end-1c")
-        if current.strip() and current != item["prompt"]:
-            if not messagebox.askyesno("Load Prompt", "Replace the current prompt?"):
-                return
         self.prompt_text.delete("1.0", "end")
         self.prompt_text.insert("1.0", item["prompt"])
         self.log(f"Prompt loaded: {group} / {slot + 1:02d}")
