@@ -1,9 +1,11 @@
 import os
+import json
+import tempfile
 import gc
 import re
 import threading
 import tkinter as tk
-from tkinter import filedialog, messagebox, scrolledtext, ttk
+from tkinter import filedialog, messagebox, scrolledtext, ttk, simpledialog
 
 import torch
 from diffusers import AutoPipelineForText2Image, DiffusionPipeline
@@ -198,7 +200,13 @@ class ImageGeneratorApp:
         self.current_model_type = MODEL_PRESETS[self.current_model_name]["type"]
         self.custom_model_path = None
 
+        self.prompt_groups = [f"Prompt-{i}" for i in range(1, 5)]
+        self.prompt_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt_presets.json")
+        self.prompt_presets = {group: [None] * 40 for group in self.prompt_groups}
+        self.prompt_storage_ready = False
         self.build_ui()
+        self.read_prompt_presets()
+        self.select_prompt_group("Prompt-1")
         self.apply_model_defaults()
 
     # ========================================================
@@ -241,6 +249,24 @@ class ImageGeneratorApp:
             text="Paste (Ctrl+V)",
             command=self.paste_prompt
         ).pack(side="left")
+
+        for group in self.prompt_groups:
+            tk.Button(
+                prompt_button_frame, text=group,
+                command=lambda g=group: self.select_prompt_group(g)
+            ).pack(side="left", padx=(5, 0))
+
+        library_frame = tk.Frame(prompt_frame)
+        library_frame.pack(fill="x", padx=5, pady=(0, 5))
+        self.prompt_group_var = tk.StringVar(value="Prompt-1")
+        tk.Label(library_frame, textvariable=self.prompt_group_var, width=9).pack(side="left")
+        self.prompt_library_combo = ttk.Combobox(library_frame, state="readonly", width=30, height=20)
+        self.prompt_library_combo.pack(side="left", fill="x", expand=True, padx=4)
+        self.prompt_library_combo.bind("<<ComboboxSelected>>", self.load_saved_prompt)
+        self.prompt_save_button = tk.Button(library_frame, text="Save / Edit", command=self.save_prompt_slot)
+        self.prompt_save_button.pack(side="left", padx=2)
+        self.prompt_delete_button = tk.Button(library_frame, text="Delete", command=self.delete_prompt_slot)
+        self.prompt_delete_button.pack(side="left", padx=2)
 
         # ----------------------------------------------------
         # Negative Prompt
@@ -491,6 +517,118 @@ class ImageGeneratorApp:
     # ========================================================
     # Prompt 관련
     # ========================================================
+
+    def read_prompt_presets(self):
+        try:
+            if os.path.exists(self.prompt_file):
+                with open(self.prompt_file, "r", encoding="utf-8") as handle:
+                    raw = json.load(handle)
+                if not isinstance(raw, dict) or set(raw) != set(self.prompt_groups):
+                    raise ValueError("Invalid prompt groups.")
+                for group in self.prompt_groups:
+                    slots = raw[group]
+                    if not isinstance(slots, list) or len(slots) > 40:
+                        raise ValueError(f"Invalid slots: {group}")
+                    for item in slots:
+                        if item is not None and (
+                            not isinstance(item, dict)
+                            or not isinstance(item.get("title"), str)
+                            or not isinstance(item.get("prompt"), str)
+                        ):
+                            raise ValueError(f"Invalid prompt entry: {group}")
+                self.prompt_presets = {
+                    group: raw[group] + [None] * (40 - len(raw[group]))
+                    for group in self.prompt_groups
+                }
+            else:
+                self.write_prompt_presets(self.prompt_presets)
+            self.prompt_storage_ready = True
+        except (OSError, ValueError, TypeError) as exc:
+            self.prompt_save_button.config(state="disabled")
+            self.prompt_delete_button.config(state="disabled")
+            messagebox.showerror("Prompt Library", f"JSON load failed. Existing file preserved.\n{exc}")
+
+    def write_prompt_presets(self, data):
+        # Atomic replacement: keep the existing JSON if writing fails.
+        fd, temp_path = tempfile.mkstemp(prefix=".prompt_presets-", suffix=".tmp",
+                                         dir=os.path.dirname(self.prompt_file))
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                json.dump(data, handle, ensure_ascii=False, indent=2)
+                handle.write("\n")
+            os.replace(temp_path, self.prompt_file)
+        finally:
+            if os.path.exists(temp_path):
+                os.unlink(temp_path)
+
+    def select_prompt_group(self, group, slot=0):
+        self.prompt_group_var.set(group)
+        labels = [
+            f"{i + 1:02d}. {item['title'] if item else '(Empty)'}"
+            for i, item in enumerate(self.prompt_presets[group])
+        ]
+        self.prompt_library_combo.config(values=labels)
+        self.prompt_library_combo.current(slot)
+
+    def load_saved_prompt(self, event=None):
+        group = self.prompt_group_var.get()
+        slot = self.prompt_library_combo.current()
+        if not 0 <= slot < 40:
+            return
+        item = self.prompt_presets[group][slot]
+        if item is None:
+            return
+        current = self.prompt_text.get("1.0", "end-1c")
+        if current.strip() and current != item["prompt"]:
+            if not messagebox.askyesno("Load Prompt", "Replace the current prompt?"):
+                return
+        self.prompt_text.delete("1.0", "end")
+        self.prompt_text.insert("1.0", item["prompt"])
+        self.log(f"Prompt loaded: {group} / {slot + 1:02d}")
+
+    def save_prompt_slot(self):
+        if not self.prompt_storage_ready:
+            return
+        group = self.prompt_group_var.get()
+        slot = self.prompt_library_combo.current()
+        if not 0 <= slot < 40:
+            return
+        prompt = self.prompt_text.get("1.0", "end-1c").strip()
+        if not prompt:
+            messagebox.showwarning("Prompt Library", "Prompt is empty.")
+            return
+        old = self.prompt_presets[group][slot]
+        title = simpledialog.askstring(
+            "Save Prompt", f"{group} / {slot + 1:02d} - Title:",
+            initialvalue=old["title"] if old else "", parent=self.root
+        )
+        if title is None or not title.strip():
+            return
+        if old and not messagebox.askyesno("Save Prompt", "Overwrite this saved slot?"):
+            return
+        self.commit_prompt_slot(group, slot, {"title": title.strip(), "prompt": prompt})
+
+    def delete_prompt_slot(self):
+        if not self.prompt_storage_ready:
+            return
+        group = self.prompt_group_var.get()
+        slot = self.prompt_library_combo.current()
+        if not 0 <= slot < 40 or self.prompt_presets[group][slot] is None:
+            return
+        if messagebox.askyesno("Delete Prompt", f"Delete {group} / {slot + 1:02d}?"):
+            self.commit_prompt_slot(group, slot, None)
+
+    def commit_prompt_slot(self, group, slot, item):
+        data = {key: list(slots) for key, slots in self.prompt_presets.items()}
+        data[group][slot] = item
+        try:
+            self.write_prompt_presets(data)
+        except OSError as exc:
+            messagebox.showerror("Prompt Library", f"Save failed. Existing data preserved.\n{exc}")
+            return
+        self.prompt_presets = data
+        self.select_prompt_group(group, slot)
+        self.log(f"Prompt library updated: {group} / {slot + 1:02d}")
 
     def clear_prompt(self):
         self.prompt_text.delete("1.0", "end")
