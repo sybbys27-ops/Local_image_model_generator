@@ -200,7 +200,7 @@ class ImageGeneratorApp:
         self.current_model_type = MODEL_PRESETS[self.current_model_name]["type"]
         self.custom_model_path = None
 
-        self.prompt_groups = [f"Prompt-{i}" for i in range(1, 5)]
+        self.prompt_groups = [f"Prompt-{i}" for i in range(1, 7)]
         self.prompt_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt_presets.json")
         self.prompt_presets = {group: [None] * 40 for group in self.prompt_groups}
         self.prompt_storage_ready = False
@@ -523,10 +523,11 @@ class ImageGeneratorApp:
             if os.path.exists(self.prompt_file):
                 with open(self.prompt_file, "r", encoding="utf-8") as handle:
                     raw = json.load(handle)
-                if not isinstance(raw, dict) or set(raw) != set(self.prompt_groups):
+                legacy_groups = set(self.prompt_groups[:4])
+                if not isinstance(raw, dict) or set(raw) not in (legacy_groups, set(self.prompt_groups)):
                     raise ValueError("Invalid prompt groups.")
                 for group in self.prompt_groups:
-                    slots = raw[group]
+                    slots = raw.get(group, [])
                     if not isinstance(slots, list) or len(slots) > 40:
                         raise ValueError(f"Invalid slots: {group}")
                     for item in slots:
@@ -537,9 +538,12 @@ class ImageGeneratorApp:
                         ):
                             raise ValueError(f"Invalid prompt entry: {group}")
                 self.prompt_presets = {
-                    group: raw[group] + [None] * (40 - len(raw[group]))
+                    group: raw.get(group, []) + [None] * (40 - len(raw.get(group, [])))
                     for group in self.prompt_groups
                 }
+                if set(raw) == legacy_groups:
+                    # Migrate only after validating every existing entry.
+                    self.write_prompt_presets(self.prompt_presets)
             else:
                 self.write_prompt_presets(self.prompt_presets)
             self.prompt_storage_ready = True
