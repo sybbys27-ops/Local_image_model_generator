@@ -22,7 +22,7 @@ def parse_source(path):
         line = line.strip()
         if not line:
             continue
-        header = re.match(r"^\(\d+\)\s*prompt-([56])\b", line, re.I)
+        header = re.match(r"^\(\d+\)\s*prompt-([56])(?!\d)", line, re.I)
         if header:
             if pending is not None:
                 raise ValueError("Missing prompt text before section header.")
