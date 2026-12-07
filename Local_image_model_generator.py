@@ -201,8 +201,9 @@ class ImageGeneratorApp:
         self.custom_model_path = None
 
         self.prompt_groups = [f"Prompt-{i}" for i in range(1, 7)]
+        self.prompt_slot_count = 50
         self.prompt_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt_presets.json")
-        self.prompt_presets = {group: [None] * 40 for group in self.prompt_groups}
+        self.prompt_presets = {group: [None] * self.prompt_slot_count for group in self.prompt_groups}
         self.prompt_storage_ready = False
         self.build_ui()
         self.read_prompt_presets()
@@ -528,7 +529,7 @@ class ImageGeneratorApp:
                     raise ValueError("Invalid prompt groups.")
                 for group in self.prompt_groups:
                     slots = raw.get(group, [])
-                    if not isinstance(slots, list) or len(slots) > 40:
+                    if not isinstance(slots, list) or len(slots) > self.prompt_slot_count:
                         raise ValueError(f"Invalid slots: {group}")
                     for item in slots:
                         if item is not None and (
@@ -538,11 +539,11 @@ class ImageGeneratorApp:
                         ):
                             raise ValueError(f"Invalid prompt entry: {group}")
                 self.prompt_presets = {
-                    group: raw.get(group, []) + [None] * (40 - len(raw.get(group, [])))
+                    group: raw.get(group, []) + [None] * (self.prompt_slot_count - len(raw.get(group, [])))
                     for group in self.prompt_groups
                 }
-                if set(raw) == legacy_groups:
-                    # Migrate only after validating every existing entry.
+                if raw != self.prompt_presets:
+                    # Extend validated legacy slots without changing their indices or contents.
                     self.write_prompt_presets(self.prompt_presets)
             else:
                 self.write_prompt_presets(self.prompt_presets)
@@ -577,7 +578,7 @@ class ImageGeneratorApp:
     def load_saved_prompt(self, event=None):
         group = self.prompt_group_var.get()
         slot = self.prompt_library_combo.current()
-        if not 0 <= slot < 40:
+        if not 0 <= slot < self.prompt_slot_count:
             return
         item = self.prompt_presets[group][slot]
         if item is None:
@@ -591,7 +592,7 @@ class ImageGeneratorApp:
             return
         group = self.prompt_group_var.get()
         slot = self.prompt_library_combo.current()
-        if not 0 <= slot < 40:
+        if not 0 <= slot < self.prompt_slot_count:
             return
         prompt = self.prompt_text.get("1.0", "end-1c").strip()
         if not prompt:
@@ -613,7 +614,7 @@ class ImageGeneratorApp:
             return
         group = self.prompt_group_var.get()
         slot = self.prompt_library_combo.current()
-        if not 0 <= slot < 40 or self.prompt_presets[group][slot] is None:
+        if not 0 <= slot < self.prompt_slot_count or self.prompt_presets[group][slot] is None:
             return
         if messagebox.askyesno("Delete Prompt", f"Delete {group} / {slot + 1:02d}?"):
             self.commit_prompt_slot(group, slot, None)
