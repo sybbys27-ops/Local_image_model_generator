@@ -9,7 +9,7 @@ from datetime import datetime
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parent
-GROUPS = [f"Prompt-{i}" for i in range(1, 7)]
+GROUPS = [f"Prompt-{i}" for i in range(1, 9)]
 CAPACITY = 50
 EXPECTED = {"Prompt-5": 40, "Prompt-6": 50}
 
@@ -53,7 +53,7 @@ def parse_source(path):
 
 def read_library(path):
     raw = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(raw, dict) or set(raw) not in (set(GROUPS[:4]), set(GROUPS)):
+    if not isinstance(raw, dict) or set(raw) not in tuple(set(GROUPS[:n]) for n in (4, 6, 8)):
         raise ValueError("Unexpected JSON group structure; no changes made.")
     data = {}
     for group in GROUPS:
