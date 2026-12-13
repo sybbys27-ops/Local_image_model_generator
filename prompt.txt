@@ -1,0 +1,222 @@
+(1) prompt-5에 넣을 40개의 프롬프트
+
+1. 2차 세계대전의 대치 상황
+A tense standoff on a World War II battlefield.
+2. 도시의 밤을 장악한 터미네이터
+A Terminator dominating a dark city at night.
+3. 폭풍우 속 바다 위를 가르며 출격하는 F-16 전투기
+An F-16 fighter jet flying through a stormy sky over the ocean.
+4. 폐허가 된 미래 도시에서의 마지막 저항
+The last human resistance fighting in a ruined futuristic city.
+5. 안개 낀 중세 성벽 앞의 대규모 공성전
+A massive medieval siege outside a foggy castle wall.
+
+
+
+6. 조용한 시골 마을에 도착한 거대한 UFO
+A giant UFO arriving over a quiet rural village at night.
+7. 신비한 생명체들이 살아 숨 쉬는 달의 표면
+Mysterious glowing creatures inhabiting the surface of the moon.
+8. 버려진 우주 정거장 내부를 떠다니는 우주비행사
+An astronaut floating inside an abandoned space station.
+9. 사막 한가운데 발견된 고대 외계 유적
+Ancient alien ruins discovered in the middle of a vast desert.
+10. 네온사인이 가득한 사이버펑크 도시의 비 내리는 골목
+A rainy back alley in a neon-lit cyberpunk metropolis.
+
+
+11. 어둡고 화려하게 빛나는 심해 생물들의 세계
+Bioluminescent deep-sea creatures glowing in the pitch-black ocean.
+12. 용암이 흘러내리는 화산 분화구 위의 벼락
+Lightning striking above an active volcano with flowing lava.
+13. 거대한 빙하가 무너져 내리는 북극의 바다
+A massive glacier collapsing into the icy Arctic ocean.
+14. 정글 깊은 곳에 숨겨진 잃어버린 고대 신전
+A lost ancient temple hidden deep inside a dense jungle.
+15. 황금빛 사바나를 달리는 야생 동물들의 대이동
+A great migration of wild animals running across a golden savanna.
+
+16. 붉은 노을 아래 대치하는 삼국지 영웅들의 전장
+Heroes of the Three Kingdoms facing off on a battlefield at sunset.
+17. 눈 내리는 조선시대 궁궐의 고요한 밤
+A quiet snowy night at a traditional Joseon Dynasty palace.
+18. 구름 위 산봉우리에 자리 잡은 무협 세계의 도관
+A martial arts temple perched on a mountain peak above the clouds.
+19. 불타는 성 위를 날아다니는 거대한 드래곤
+A giant dragon flying over a burning medieval castle.
+20. 신비로운 푸른 빛이 감도는 마법의 숲속 정령들
+Mystical forest spirits glowing with blue light in an enchanted woods.
+
+
+21. 결승골이 터지는 순간 열광하는 월드컵 축구 경기장
+A crowded soccer stadium erupting in celebration during a winning goal.
+22. 거친 파도를 뚫고 나아가는 서퍼의 역동적인 순간
+A surfer riding through the barrel of a massive ocean wave.
+23. 링 위에서 치열하게 맞붙는 두 격투기 선수
+Two martial artists clashing intensely inside a spotlighted ring.
+24. 비 내리는 서킷을 질주하는 F1 레이싱카의 불꽃
+Formula 1 race cars speeding down a wet track with sparks flying.
+25. 폭설이 쏟아지는 설산을 활강하는 스키어
+A skier carving down a steep snowy mountain during a blizzard.
+
+26. 안개 자욱한 밤의 공동묘지에서 깨어나는 망자들
+The dead rising in a foggy cemetery at midnight.
+27. 거울 속의 내가 나와 다른 행동을 하는 기묘한 방
+A strange room where a reflection in the mirror acts on its own.
+28. 거대한 시계태엽으로 이루어진 초현실적인 하늘 도시
+A surreal sky city made entirely of giant clockwork gears.
+29. 어두운 저택의 촛불 아래 모인 비밀 결사대
+A secret society gathered by candlelight inside a dark mansion.
+30. 꿈과 현실이 뒤섞인 끝없는 계단의 미로
+An endless labyrinth of floating stairs where dreams and reality merge.
+
+
+31. 비 오는 날 창밖을 바라보며 커피를 마시는 여인
+A woman drinking coffee while looking out a rainy window.
+32. 노을 지는 바닷가에서 모닥불을 피우고 기타를 치는 청춘들
+Young friends playing guitar around a bonfire on a sunset beach.
+33. 오래된 서점의 먼지 낀 햇살 속에서 책을 읽는 노인
+An elderly man reading a book in dusty sunbeams inside an old bookstore.
+34. 새벽 안개가 낀 기차역 플랫폼에서 누군가를 기다리는 사람
+A lone traveler waiting on a foggy train station platform at dawn.
+35. 화려한 불꽃놀이가 터지는 여름밤 축제의 연인
+A couple watching vibrant fireworks at a summer night festival.
+
+
+36. 햇살 가득한 프라이빗 해변에서 누드로 휴식하는 성인들
+Adults relaxing nude on a sunlit private beach.
+37. 실크 시트가 깔린 어두운 침실의 관능적인 아침 풍경
+A sensual morning scene in a dimly lit bedroom with silk sheets.
+38. 고대 로마의 화려한 대리석 목욕탕에서 휴식하는 사람들
+People bathing and relaxing in a grand ancient Roman marble bathhouse.
+39. 예술가의 작업실에서 누드 모델을 그리는 화가
+An artist painting a nude model inside a sunlit studio.
+40. 열대 우림 속 비밀스러운 폭포 아래에서 수영하는 연인
+A couple swimming nude beneath a hidden waterfall in a tropical rainforest.
+
+
+
+
+
+
+
+
+(2) Prompt-6에 넣을 50개의 프롬프트
+
+1. 인류 최초의 달 착륙 순간
+Apollo 11 astronauts planting the American flag on the surface of the moon.
+2. 베를린 장벽 붕괴의 환희
+Crowds of people celebrating on top of the crumbling Berlin Wall at night.
+3. 노르망디 상륙작전(D-Day)의 해변
+Allied soldiers storming the beaches of Normandy during World War II.
+4. 기원전 고대 로마 원로원의 웅장한 회의
+Roman senators gathered in debate inside the grand ancient Roman Senate.
+5. 실크로드를 횡단하는 고대 대상 행렬
+A caravan of merchants and camels traveling along the desert Silk Road at sunset.
+6. 최초의 동력 비행에 성공한 라이트 형제
+The Wright brothers achieving the first powered airplane flight at Kitty Hawk.
+
+
+7. 모나리자 배경 앞의 테일러 스위프트
+Taylor Swift posing in front of the mysterious landscape of the Mona Lisa painting.
+8. 반 고흐의 '별이 빛나는 밤' 속 키아누 리브스
+Keanu Reeves standing under the swirling sky of Van Gogh's Starry Night.
+9. 뭉크의 '절규' 다리 위에서 놀라는 미스터 빈(로완 앳킨슨)
+Rowan Atkinson screaming on the bridge from Edvard Munch's The Scream.
+10. 클림트의 '키스' 황금빛 배경 속 비욘세
+Beyonce surrounded by the shimmering golden patterns of Gustav Klimt's The Kiss.
+11. 호쿠사이의 '가나가와 해변의 높은 파도' 위에서 서핑하는 톰 크루즈
+Tom Cruise surfing on the giant wave of Hokusai's The Great Wave off Kanagawa.
+12. 다빈치의 '최후의 만찬' 테이블에 앉은 일론 머스크
+Elon Musk sitting at the center of Leonardo da Vinci's The Last Supper table.
+
+
+13. 거대한 풍차를 향해 돌진하는 돈키호테
+Don Quixote charging on horseback toward giant windmills in Spain.
+14. 폭풍우 속 거대한 흰 고래 모비딕과 마주한 포경선
+A whaling ship confronting the massive white whale Moby Dick in a raging storm.
+15. 안개 낀 런던 거리에서 단서를 찾는 셜록 홈즈
+Sherlock Holmes examining clues with a magnifying glass on a foggy London street.
+16. 해골을 손에 들고 독백하는 햄릿 왕자
+Prince Hamlet holding a human skull in a dimly lit medieval castle.
+17. 지하 세계를 여행하는 단테와 베르길리우스 (신곡)
+Dante and Virgil looking over the fiery abyss of Inferno in The Divine Comedy.
+18. 소인국 해변에 묶여 깨어난 거인 걸리버
+Gulliver tied down by tiny Lilliputians on a sandy beach.
+
+
+
+19. 매트릭스(1999) — 총알을 피하는 네오
+Neo leaning backward in slow motion to dodge bullets on a rooftop in The Matrix.
+20. 타이타닉(1997) — 배 앞머리에서 팔을 벌린 연인
+A couple standing at the bow of the Titanic ship with arms outstretched at sunset.
+21. 쥬라기 공원(1993) — 빗속에서 차량을 덮치는 티라노사우루스
+A giant Tyrannosaurus Rex roaring over a tour car in the pouring rain at night.
+22. 인셉션(2010) — 하늘로 접혀 올라가는 파리의 거리
+The streets of Paris folding upward into the sky like a dream in Inception.
+23. 반지의 제왕(2001) — 다리 위에서 발록을 막아서는 간달프
+Gandalf facing a fiery Balrog demon on a narrow stone bridge in a dark cavern.
+24. 다크 나이트(2008) — 고담시 밤거리에 서 있는 조커
+The Joker standing in the middle of a chaotic Gotham City street at night.
+25. 어벤져스: 엔드게임(2019) — 포털을 통해 집결하는 히어로 군단
+An army of superheroes emerging through glowing orange portals on a ruined battlefield.
+
+
+26. 프랑스 파리 에펠탑과 개선문 야경
+The Eiffel Tower illuminated at night overlooking the Arc de Triomphe in Paris.
+27. 영국 런던 빅벤과 타워 브릿지
+Big Ben and Tower Bridge along the River Thames in London under dramatic clouds.
+28. 이탈리아 로마 콜로세움과 피사의 사탑
+Sunlight shining on the ancient Roman Colosseum and the Leaning Tower of Pisa.
+29. 스페인 바르셀로나 사그라다 파밀리아 성당
+The intricate spires of the Sagrada Familia basilica against a bright Barcelona sky.
+30. 미국 뉴욕 자유의 여신상과 할리우드 사인
+The Statue of Liberty standing proudly in New York Harbor at sunrise.
+31. 페루 마추픽추와 멕시코 치첸이차 고대 유적
+Morning mist clearing over the ancient Inca ruins of Machu Picchu in the Andes mountains.
+32. 대한민국 서울 숭례문과 N서울타워
+Historic Sungnyemun Gate in Seoul with N Seoul Tower glowing on the mountain behind it.
+33. 일본 후지산과 도쿄타워 / 중국 만리장성
+Snow-capped Mount Fuji rising behind Tokyo Tower during cherry blossom season.
+34. 인도 타지마할 / 아랍에미리트 부르즈 할리파
+The white marble Taj Mahal reflecting perfectly in the water pool at dawn.
+35. 이집트 기자 대피라미드와 스핑크스 / 호주 시드니 오페라 하우스
+The Great Sphinx and Pyramids of Giza standing in the golden Egyptian desert.
+
+
+36. [철학] 아테네 학당에서 제자들과 토론하는 소크라테스
+Socrates debating philosophy with students in ancient Athens.
+37. [철학] 달빛 아래 대나무 숲에서 사색하는 공자
+Confucius writing ancient wisdom scrolls in a serene bamboo courtyard.
+38. [발명] 빛나는 백열전구들을 실험실에서 들어 올리는 토머스 에디슨
+Thomas Edison holding a glowing incandescent light bulb in his cluttered laboratory.
+39. [발명] 푸른 번개가 치는 테슬라 코일 앞에 서 있는 니콜라 테슬라
+Nikola Tesla sitting calmly surrounded by crackling arcs of electricity in his lab.
+40. [인권] 수십만 명의 군중 앞에서 연설하는 마틴 루터 킹 목사
+Martin Luther King Jr. delivering a passionate speech before a massive crowd in Washington.
+41. [문화] 교향곡을 지휘하며 열정적으로 손을 뻗는 베토벤
+Ludwig van Beethoven passionately conducting a grand symphony orchestra.
+42. [지도자] 거친 파도를 가르며 거북선을 지휘하는 이순신 장군
+Admiral Yi Sun-sin commanding Korean Turtle Ships through a smoky naval battle.
+43. [지도자] 알프스 산맥을 넘어 진군하는 나폴레옹
+Napoleon Bonaparte on a rearing white horse leading his army across the snowy Alps.
+
+
+
+44. 존 레논 — 'Imagine' (국경 없는 평화로운 세상)
+A peaceful world without borders where people live together in harmony under a clear sky.
+45. 퀸 — 'Bohemian Rhapsody' (현실과 환상의 경계, 극적인 고독)
+A dramatic operatic silhouette of a lone figure caught between reality and fantasy in spotlight.
+46. 루이 암스트롱 — 'What a Wonderful World' (푸른 하늘과 붉은 장미의 따뜻한 세상)
+Bright green trees, blooming red roses, and blue skies bathed in warm golden sunlight.
+47. 레드 제플린 — 'Stairway to Heaven' (황금빛 빛줄기가 쏟아지는 천국으로 향하는 계단)
+A luminous stone stairway winding up into golden clouds toward a radiant light.
+48. 마이클 잭슨 — 'Heal the World' (어린이들이 손을 맞잡고 치유하는 지구)
+Children of diverse backgrounds holding hands around a glowing, healing Earth.
+49. 프랭크 시나트라 — 'Fly Me to the Moon' (별들 사이를 춤추며 달로 날아가는 로맨스)
+A romantic couple dancing among glowing stars on a journey toward a giant full moon.
+50. BTS — 'Spring Day (봄날)' (눈보라가 지나가고 벚꽃이 피어나는 기차역)
+Cherry blossom petals blooming beside a snow-covered train track as winter turns to spring.
+
+
+
