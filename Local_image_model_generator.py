@@ -887,7 +887,7 @@ class ImageGeneratorApp:
         else:
             label = "Install Model"
         self.load_button.config(text=label, state="disabled" if busy or self.model_loaded else "normal")
-        self.color_button(self.load_button, self.model_installed or self.model_loaded)
+        self.color_button(self.load_button, self.model_installed and not self.model_loaded)
         disk = "Installed" if self.model_installed else "Not installed / incomplete"
         memory = "Ready" if self.model_loaded else "Not loaded"
         self.model_state_label.config(text=f"Cache: {disk} | GPU: {memory}")
