@@ -257,13 +257,16 @@ class ImageGeneratorApp:
         self.current_model_type = MODEL_PRESETS[self.current_model_name]["type"]
         self.custom_model_path = None
 
-        self.prompt_groups = [f"Prompt-{i}" for i in range(1, 7)]
+        self.prompt_groups = [f"Prompt-{i}" for i in range(1, 9)]
+        self.prompt_group_names = {group: group for group in self.prompt_groups}
         self.prompt_slot_count = 50
         self.prompt_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "prompt_presets.json")
         self.prompt_presets = {group: [None] * self.prompt_slot_count for group in self.prompt_groups}
+        self.prompt_names_file = os.path.join(os.path.dirname(self.prompt_file), "prompt_group_names.json")
         self.prompt_storage_ready = False
         self.build_ui()
         self.read_prompt_presets()
+        self.read_prompt_group_names()
         self.select_prompt_group("Prompt-1")
         self.apply_model_defaults()
         self.refresh_model_state()
@@ -309,13 +312,17 @@ class ImageGeneratorApp:
             command=self.paste_prompt
         ).pack(side="left")
 
+        group_button_frame = tk.Frame(prompt_frame)
+        group_button_frame.pack(fill="x", padx=5, pady=(0, 5))
         self.prompt_buttons = {}
-        for group in self.prompt_groups:
+        for i, group in enumerate(self.prompt_groups):
+            group_button_frame.grid_columnconfigure(i, weight=1, uniform="prompt_groups")
             button = tk.Button(
-                prompt_button_frame, text=group,
-                command=lambda g=group: self.select_prompt_group(g)
+                group_button_frame, text=group,
+                command=lambda g=group: self.select_prompt_group(g),
+                width=10, wraplength=105
             )
-            button.pack(side="left", padx=(5, 0))
+            button.grid(row=0, column=i, sticky="nsew", padx=2)
             self.prompt_buttons[group] = button
         self.default_button_bg = button.cget("background")
         self.default_button_fg = button.cget("foreground")
@@ -323,7 +330,9 @@ class ImageGeneratorApp:
         library_frame = tk.Frame(prompt_frame)
         library_frame.pack(fill="x", padx=5, pady=(0, 5))
         self.prompt_group_var = tk.StringVar(value="Prompt-1")
-        tk.Label(library_frame, textvariable=self.prompt_group_var, width=9).pack(side="left")
+        self.prompt_group_label = tk.Label(library_frame, text="Prompt-1", width=14, anchor="w")
+        self.prompt_group_label.pack(side="left")
+        tk.Button(library_frame, text="Rename", command=self.rename_prompt_group).pack(side="left", padx=2)
         self.prompt_library_combo = ttk.Combobox(library_frame, state="readonly", width=30, height=20)
         self.prompt_library_combo.pack(side="left", fill="x", expand=True, padx=4)
         self.prompt_library_combo.bind("<<ComboboxSelected>>", self.load_saved_prompt)
@@ -590,8 +599,8 @@ class ImageGeneratorApp:
             if os.path.exists(self.prompt_file):
                 with open(self.prompt_file, "r", encoding="utf-8") as handle:
                     raw = json.load(handle)
-                legacy_groups = set(self.prompt_groups[:4])
-                if not isinstance(raw, dict) or set(raw) not in (legacy_groups, set(self.prompt_groups)):
+                valid_groups = tuple(set(self.prompt_groups[:n]) for n in (4, 6, 8))
+                if not isinstance(raw, dict) or set(raw) not in valid_groups:
                     raise ValueError("Invalid prompt groups.")
                 for group in self.prompt_groups:
                     slots = raw.get(group, [])
@@ -620,22 +629,73 @@ class ImageGeneratorApp:
             messagebox.showerror("Prompt Library", f"JSON load failed. Existing file preserved.\n{exc}")
 
     def write_prompt_presets(self, data):
+        self.write_prompt_json(self.prompt_file, data)
+
+    def write_prompt_json(self, path, data):
         # Atomic replacement: keep the existing JSON if writing fails.
-        fd, temp_path = tempfile.mkstemp(prefix=".prompt_presets-", suffix=".tmp",
-                                         dir=os.path.dirname(self.prompt_file))
+        fd, temp_path = tempfile.mkstemp(prefix=".prompt_data-", suffix=".tmp",
+                                         dir=os.path.dirname(path))
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as handle:
                 json.dump(data, handle, ensure_ascii=False, indent=2)
                 handle.write("\n")
-            os.replace(temp_path, self.prompt_file)
+            os.replace(temp_path, path)
         finally:
             if os.path.exists(temp_path):
                 os.unlink(temp_path)
 
+    def read_prompt_group_names(self):
+        if not os.path.exists(self.prompt_names_file):
+            return
+        try:
+            with open(self.prompt_names_file, "r", encoding="utf-8") as handle:
+                raw = json.load(handle)
+            if not isinstance(raw, dict) or not all(
+                key in self.prompt_groups and isinstance(value, str)
+                and 0 < len(value.strip()) <= 16 and "\n" not in value and "\r" not in value
+                for key, value in raw.items()
+            ):
+                raise ValueError("Invalid group names.")
+            self.prompt_group_names.update(raw)
+        except (OSError, ValueError, TypeError) as exc:
+            messagebox.showerror("Prompt Library", f"Group names load failed. Existing file preserved.\n{exc}")
+            self.prompt_names_invalid = True
+
+    def rename_prompt_group(self):
+        if getattr(self, "prompt_names_invalid", False):
+            messagebox.showwarning("Prompt Library", "Fix the group names JSON before renaming.")
+            return
+        group = self.prompt_group_var.get()
+        name = simpledialog.askstring(
+            "Rename Prompt Group", "Group name (1-16 characters):",
+            initialvalue=self.prompt_group_names[group], parent=self.root
+        )
+        if name is None:
+            return
+        name = name.strip()
+        if not name or len(name) > 16 or "\n" in name or "\r" in name:
+            messagebox.showwarning("Prompt Library", "Enter a name of 1-16 characters.")
+            return
+        data = dict(self.prompt_group_names)
+        data[group] = name
+        try:
+            self.write_prompt_json(self.prompt_names_file, data)
+        except OSError as exc:
+            messagebox.showerror("Prompt Library", f"Name save failed.\n{exc}")
+            return
+        self.prompt_group_names = data
+        self.update_prompt_group_buttons()
+
+    def update_prompt_group_buttons(self):
+        group = self.prompt_group_var.get()
+        self.prompt_group_label.config(text=self.prompt_group_names[group])
+        for key, button in self.prompt_buttons.items():
+            button.config(text=self.prompt_group_names[key])
+            self.color_button(button, key == group)
+
     def select_prompt_group(self, group, slot=0):
         self.prompt_group_var.set(group)
-        for name, button in self.prompt_buttons.items():
-            self.color_button(button, name == group)
+        self.update_prompt_group_buttons()
         labels = [
             f"{i + 1:02d}. {item['title'] if item else '(Empty)'}"
             for i, item in enumerate(self.prompt_presets[group])
