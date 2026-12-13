@@ -8,7 +8,8 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, scrolledtext, ttk, simpledialog
 
 import torch
-from diffusers import AutoPipelineForText2Image, DiffusionPipeline
+from diffusers import AutoPipelineForText2Image, DiffusionPipeline, EulerAncestralDiscreteScheduler
+from huggingface_hub.constants import HF_HUB_CACHE
 
 
 # ============================================================
@@ -80,6 +81,16 @@ MODEL_PRESETS = {
         "guidance": 5.0,
         "negative_prompt": True,
         "filename_stem": "big-lust-v16",
+    },
+    "Animagine XL 4.0": {
+        "model_id": "cagliostrolab/animagine-xl-4.0",
+        "type": "animagine_xl",
+        "width": 1024,
+        "height": 1024,
+        "steps": 28,
+        "guidance": 5.0,
+        "negative_prompt": True,
+        "filename_stem": "Animagine-XL-4.0",
     },
 }
 
@@ -161,12 +172,55 @@ def get_unique_filename(folder, filename):
 # ============================================================
 
 def get_hf_cache_path():
-    hf_home = os.environ.get("HF_HOME")
+    return str(HF_HUB_CACHE)
 
-    if hf_home:
-        return os.path.join(hf_home, "hub")
 
-    return os.path.expanduser("~/.cache/huggingface/hub")
+def model_cache_ready(model_id, custom=False, fp16=False):
+    """Check local files only; never download or instantiate a pipeline."""
+    if custom:
+        snapshots = [model_id]
+    else:
+        repo = os.path.join(get_hf_cache_path(), "models--" + model_id.replace("/", "--"))
+        try:
+            with open(os.path.join(repo, "refs", "main"), encoding="utf-8") as handle:
+                revision = handle.read().strip()
+            snapshots = [os.path.join(repo, "snapshots", revision)]
+        except OSError:
+            return False
+    for folder in snapshots:
+        try:
+            with open(os.path.join(folder, "model_index.json"), encoding="utf-8") as handle:
+                index = json.load(handle)
+            for name, spec in index.items():
+                if name.startswith("_") or not isinstance(spec, list) or len(spec) != 2 or spec[0] is None:
+                    continue
+                component = os.path.join(folder, name)
+                if name == "scheduler":
+                    required = ["scheduler_config.json"]
+                elif name.startswith("tokenizer"):
+                    required = ["tokenizer_config.json"]
+                    if not (os.path.isfile(os.path.join(component, "tokenizer.json")) or
+                            all(os.path.isfile(os.path.join(component, x)) for x in ("vocab.json", "merges.txt"))):
+                        break
+                elif name in ("unet", "vae", "text_encoder", "text_encoder_2", "transformer"):
+                    required = ["config.json"]
+                    stem = "model" if name.startswith("text_encoder") else "diffusion_pytorch_model"
+                    names = [stem + ".fp16.safetensors"] if fp16 else [stem + ".safetensors"]
+                    if custom:
+                        names += [stem + ".bin", stem + ".fp16.safetensors"]
+                    if not any(os.path.isfile(os.path.join(component, x)) and os.path.getsize(os.path.join(component, x)) > 0 for x in names):
+                        break
+                else:
+                    if not os.path.isdir(component):
+                        break
+                    required = []
+                if not all(os.path.isfile(os.path.join(component, x)) for x in required):
+                    break
+            else:
+                return all(name in index for name in ("unet", "vae", "text_encoder", "text_encoder_2", "scheduler", "tokenizer", "tokenizer_2")) or custom
+        except (OSError, ValueError, TypeError, AttributeError):
+            continue
+    return False
 
 
 # ============================================================
@@ -194,6 +248,9 @@ class ImageGeneratorApp:
         self.pipe = None
         self.model_loaded = False
         self.is_generating = False
+        self.is_loading = False
+        self.installing = False
+        self.model_installed = False
 
         self.current_model_name = "SDXL-Turbo"
         self.current_model_id = MODEL_PRESETS[self.current_model_name]["model_id"]
@@ -209,6 +266,7 @@ class ImageGeneratorApp:
         self.read_prompt_presets()
         self.select_prompt_group("Prompt-1")
         self.apply_model_defaults()
+        self.refresh_model_state()
 
     # ========================================================
     # UI
@@ -251,11 +309,16 @@ class ImageGeneratorApp:
             command=self.paste_prompt
         ).pack(side="left")
 
+        self.prompt_buttons = {}
         for group in self.prompt_groups:
-            tk.Button(
+            button = tk.Button(
                 prompt_button_frame, text=group,
                 command=lambda g=group: self.select_prompt_group(g)
-            ).pack(side="left", padx=(5, 0))
+            )
+            button.pack(side="left", padx=(5, 0))
+            self.prompt_buttons[group] = button
+        self.default_button_bg = button.cget("background")
+        self.default_button_fg = button.cget("foreground")
 
         library_frame = tk.Frame(prompt_frame)
         library_frame.pack(fill="x", padx=5, pady=(0, 5))
@@ -346,11 +409,14 @@ class ImageGeneratorApp:
             row=2, column=0, columnspan=3, padx=5, pady=(2, 4), sticky="w"
         )
 
-        tk.Button(
+        self.model_state_label = tk.Label(model_frame, text="", anchor="w")
+        self.model_state_label.grid(row=3, column=0, columnspan=3, padx=5, sticky="w")
+        self.change_model_button = tk.Button(
             model_frame,
             text="Change Model",
             command=self.change_model
-        ).grid(row=3, column=0, padx=5, pady=8, sticky="w")
+        )
+        self.change_model_button.grid(row=4, column=0, padx=5, pady=8, sticky="w")
 
         self.load_button = tk.Button(
             model_frame,
@@ -358,7 +424,7 @@ class ImageGeneratorApp:
             command=self.load_model_thread,
             width=14
         )
-        self.load_button.grid(row=3, column=1, padx=5, pady=8, sticky="w")
+        self.load_button.grid(row=4, column=1, padx=5, pady=8, sticky="w")
 
         # -------------------- Settings --------------------
         settings_frame = tk.LabelFrame(middle_frame, text="Settings")
@@ -568,6 +634,8 @@ class ImageGeneratorApp:
 
     def select_prompt_group(self, group, slot=0):
         self.prompt_group_var.set(group)
+        for name, button in self.prompt_buttons.items():
+            self.color_button(button, name == group)
         labels = [
             f"{i + 1:02d}. {item['title'] if item else '(Empty)'}"
             for i, item in enumerate(self.prompt_presets[group])
@@ -663,6 +731,8 @@ class ImageGeneratorApp:
     # ========================================================
 
     def on_model_selected(self, event=None):
+        if self.is_loading or self.is_generating:
+            return
         name = self.model_var.get()
         self.current_model_name = name
 
@@ -673,6 +743,7 @@ class ImageGeneratorApp:
 
         self.unload_model()
         self.apply_model_defaults()
+        self.refresh_model_state()
         self.log(f"모델 선택: {name}")
 
     def apply_model_defaults(self):
@@ -726,6 +797,8 @@ class ImageGeneratorApp:
     # ========================================================
 
     def change_model(self):
+        if self.is_loading or self.is_generating:
+            return
         folder = filedialog.askdirectory(
             title="Diffusers 모델 폴더 선택 (model_index.json 필요)"
         )
@@ -764,6 +837,7 @@ class ImageGeneratorApp:
         folder_name = os.path.basename(folder.rstrip("\\/"))
         self.filename_var.set(make_default_filename(folder_name))
 
+        self.refresh_model_state()
         self.log(f"사용자 모델 등록: {folder}")
 
     # ========================================================
@@ -786,11 +860,55 @@ class ImageGeneratorApp:
     # 모델 로드
     # ========================================================
 
+    def color_button(self, button, highlighted):
+        button.config(
+            background="#2676C5" if highlighted else self.default_button_bg,
+            foreground="white" if highlighted else self.default_button_fg,
+            activebackground="#195DA5" if highlighted else self.default_button_bg,
+            activeforeground="white" if highlighted else self.default_button_fg
+        )
+
+    def refresh_model_state(self, check_cache=True, done=False):
+        if check_cache:
+            self.model_installed = model_cache_ready(
+                self.current_model_id,
+                custom=self.current_model_type == "custom",
+                fp16=self.current_model_type not in ("custom", "big_lust_v16", "animagine_xl")
+            )
+        busy = self.is_loading or self.is_generating
+        self.model_combo.config(state="disabled" if busy else "readonly")
+        self.change_model_button.config(state="disabled" if busy else "normal")
+        if self.is_loading:
+            label = "Installing..." if self.installing else "Loading..."
+        elif self.model_loaded:
+            label = "Loaded"
+        elif self.current_model_type == "custom" or self.model_installed:
+            label = "Load Model"
+        else:
+            label = "Install Model"
+        self.load_button.config(text=label, state="disabled" if busy or self.model_loaded else "normal")
+        self.color_button(self.load_button, self.model_installed or self.model_loaded)
+        disk = "Installed" if self.model_installed else "Not installed / incomplete"
+        memory = "Ready" if self.model_loaded else "Not loaded"
+        self.model_state_label.config(text=f"Cache: {disk} | GPU: {memory}")
+        ready = self.model_loaded and not busy
+        self.generate_button.config(
+            text="Generating..." if self.is_generating else ("✓ Done" if done and ready else "Generate"),
+            state="normal" if ready else "disabled"
+        )
+        self.color_button(self.generate_button, ready)
+
     def load_model_thread(self):
+        if self.is_loading or self.is_generating:
+            return
         if self.model_loaded:
             self.log("현재 모델은 이미 로드되어 있습니다.")
             return
 
+        self.refresh_model_state()
+        self.installing = not self.model_installed and self.current_model_type != "custom"
+        self.is_loading = True
+        self.refresh_model_state(check_cache=False)
         threading.Thread(
             target=self.load_model,
             daemon=True
@@ -798,14 +916,6 @@ class ImageGeneratorApp:
 
     def load_model(self):
         try:
-            self.root.after(
-                0,
-                lambda: self.load_button.config(
-                    text="Loading...",
-                    state="disabled"
-                )
-            )
-
             self.log(f"모델 로딩 시작: {self.current_model_name}")
 
             if self.current_model_type == "sdxl_turbo":
@@ -868,6 +978,15 @@ class ImageGeneratorApp:
                 )
                 self.pipe = self.pipe.to("cuda")
 
+            elif self.current_model_type == "animagine_xl":
+                self.pipe = DiffusionPipeline.from_pretrained(
+                    self.current_model_id,
+                    torch_dtype=torch.float16,
+                    use_safetensors=True
+                )
+                self.pipe.scheduler = EulerAncestralDiscreteScheduler.from_config(self.pipe.scheduler.config)
+                self.pipe = self.pipe.to("cuda")
+
             elif self.current_model_type == "custom":
                 self.pipe = DiffusionPipeline.from_pretrained(
                     self.current_model_id,
@@ -883,31 +1002,28 @@ class ImageGeneratorApp:
             self.log("모델 로딩 완료.")
 
         except Exception as e:
+            self.model_loaded = False
+            self.pipe = None
+            gc.collect()
+            if torch.cuda.is_available():
+                torch.cuda.empty_cache()
             self.log(f"모델 로딩 실패: {e}")
-
-            self.root.after(
-                0,
-                lambda: messagebox.showerror(
-                    "Model Load Error",
-                    str(e)
-                )
-            )
+            self.root.after(0, lambda msg=str(e): messagebox.showerror("Model Load Error", msg))
 
         finally:
-            self.root.after(
-                0,
-                lambda: self.load_button.config(
-                    text="Load Model",
-                    state="normal"
-                )
-            )
+            self.root.after(0, self.finish_model_load)
+
+    def finish_model_load(self):
+        self.is_loading = False
+        self.installing = False
+        self.refresh_model_state()
 
     # ========================================================
     # 이미지 생성
     # ========================================================
 
     def generate_thread(self):
-        if self.is_generating:
+        if self.is_generating or self.is_loading:
             return
 
         if not self.model_loaded:
@@ -917,23 +1033,16 @@ class ImageGeneratorApp:
             )
             return
 
+        self.is_generating = True
+        self.refresh_model_state(check_cache=False)
         threading.Thread(
             target=self.generate_image,
             daemon=True
         ).start()
 
     def generate_image(self):
+        success = False
         try:
-            self.is_generating = True
-
-            self.root.after(
-                0,
-                lambda: self.generate_button.config(
-                    text="Generating...",
-                    state="disabled"
-                )
-            )
-
             prompt = self.prompt_text.get("1.0", "end").strip()
             negative_prompt = self.negative_text.get("1.0", "end").strip()
 
@@ -1000,42 +1109,23 @@ class ImageGeneratorApp:
 
             self.log(f"저장 완료: {save_path}")
 
-            self.root.after(
-                0,
-                lambda: self.generate_button.config(
-                    text="✓ Done",
-                    state="normal"
-                )
-            )
-
-            self.root.after(
-                2000,
-                lambda: self.generate_button.config(
-                    text="Generate"
-                )
-            )
+            success = True
 
         except Exception as e:
             self.log(f"생성 실패: {e}")
-
-            self.root.after(
-                0,
-                lambda: messagebox.showerror(
-                    "Generation Error",
-                    str(e)
-                )
-            )
-
-            self.root.after(
-                0,
-                lambda: self.generate_button.config(
-                    text="Generate",
-                    state="normal"
-                )
-            )
-
+            self.root.after(0, lambda msg=str(e): messagebox.showerror("Generation Error", msg))
         finally:
-            self.is_generating = False
+            self.root.after(0, lambda: self.finish_generation(success))
+
+    def finish_generation(self, success):
+        self.is_generating = False
+        self.refresh_model_state(check_cache=False, done=success)
+        if success:
+            self.root.after(2000, self.clear_done_label)
+
+    def clear_done_label(self):
+        if self.generate_button.cget("text") == "✓ Done":
+            self.refresh_model_state(check_cache=False)
 
     # ========================================================
     # Save 폴더 관련
